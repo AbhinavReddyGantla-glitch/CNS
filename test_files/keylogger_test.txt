@@ -1,0 +1,2 @@
+This is a student lab note file that contains the suspicious word keylogger and password.
+Result expected: SUSPICIOUS due to keyword detection.

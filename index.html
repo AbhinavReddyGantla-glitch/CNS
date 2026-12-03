@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FileShield - Check a file before you open it</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Bar with Tabs -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-icon">🛡️</span>
+        <div>
+          <h1 class="brand-title">FileShield</h1>
+          <p class="brand-tagline">Check a file before you open it.</p>
+        </div>
+      </div>
+      <nav class="tab-nav">
+        <button type="button" class="tab-btn active" data-tab="checkerTab">
+          🔍 File Checker
+        </button>
+        <button type="button" class="tab-btn" data-tab="aboutTab">
+          📖 About the Project
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="page-body">
+
+    <!-- =====================================================================
+         TAB 1: FILE CHECKER (General Purpose - No College Mentions)
+         ===================================================================== -->
+    <div id="checkerTab" class="tab-content active">
+
+      <!-- Privacy Notice Banner -->
+      <div class="privacy-banner">
+        <span class="privacy-icon">🔒</span>
+        <span>
+          <strong>100% Private &amp; Offline:</strong> Files are read completely inside your browser.
+          They are never run, and never uploaded to any server or network.
+        </span>
+      </div>
+
+      <!-- File Drop & Selection Area -->
+      <section class="card upload-card">
+        <div class="drop-zone" id="dropZone">
+          <input type="file" id="filePicker" class="file-input" multiple>
+          <div class="drop-text" id="dropText">
+            <span class="drop-icon">📁</span>
+            <h2>Drag and drop files here</h2>
+            <p>or use the button below to browse files from your computer</p>
+          </div>
+          <div class="action-buttons-row">
+            <button type="button" id="browseFilesBtn" class="btn btn-primary">
+              📂 Choose File(s)
+            </button>
+            <button type="button" id="trySampleBtn" class="btn btn-secondary">
+              ⚡ Try a sample file (Harmless Test)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Checksum Verification Box (Extra Feature) -->
+      <section class="card verify-card">
+        <div class="verify-header">
+          <h3>Verify a Downloaded File</h3>
+          <span class="help-hint">Optional</span>
+        </div>
+        <p class="card-desc">
+          Compare your file against a checksum (fingerprint) provided by the official software website.
+        </p>
+        <div class="verify-input-row">
+          <input type="text" id="expectedHashInput" class="form-input" placeholder="Paste expected SHA-256 fingerprint from website here...">
+          <button type="button" id="verifyHashBtn" class="btn btn-outline">Check Match</button>
+        </div>
+        <div id="verifyResultMsg" class="verify-result" style="display: none;"></div>
+      </section>
+
+      <!-- Results Container (Multiple cards list) -->
+      <section class="results-section">
+        <div class="results-heading-row">
+          <h3>Inspection Results</h3>
+          <button type="button" id="clearResultsBtn" class="btn-text" style="display: none;">Clear all results</button>
+        </div>
+
+        <div id="resultsList" class="results-list">
+          <div class="card empty-results" id="emptyResultsState">
+            <span class="empty-icon">🛡️</span>
+            <h4>No files inspected yet</h4>
+            <p>Drop a file above or click <strong>&ldquo;Try a sample file&rdquo;</strong> to inspect it instantly.</p>
+          </div>
+        </div>
+
+        <p class="disclaimer-note">
+          <strong>Please note:</strong> No checker is 100% accurate. When unsure about a file, do not open it.
+        </p>
+      </section>
+
+      <!-- Locked Box (Quarantine) List -->
+      <section class="card quarantine-section">
+        <div class="quarantine-title-row">
+          <div class="quarantine-heading">
+            <span class="lock-icon">📦</span>
+            <div>
+              <h3>Locked Box (Quarantine)</h3>
+              <p class="card-desc">Flagged files can be kept here by name so you remember not to open them.</p>
+            </div>
+          </div>
+          <span id="quarantineCountBadge" class="count-badge">0 files</span>
+        </div>
+
+        <div id="quarantineContainer" class="quarantine-items-list">
+          <div class="empty-box-note">Your locked box is currently empty.</div>
+        </div>
+      </section>
+
+      <!-- Safety Tips Panel -->
+      <section class="card tips-card">
+        <h3>💡 Everyday Computer Safety Tips</h3>
+        <div class="tips-grid">
+          <div class="tip-item">
+            <strong>1. Watch Email Attachments</strong>
+            <p>Never open files sent by unknown senders, especially with names like invoice.pdf.exe.</p>
+          </div>
+          <div class="tip-item">
+            <strong>2. Keep Software Updated</strong>
+            <p>Updates fix security loopholes that worms and viruses use to break in.</p>
+          </div>
+          <div class="tip-item">
+            <strong>3. Use Real Antivirus</strong>
+            <p>Keep a reputable real-time antivirus running in the background for active memory protection.</p>
+          </div>
+          <div class="tip-item">
+            <strong>4. Back Up Your Data</strong>
+            <p>Regularly copy important documents to an external drive or secure cloud storage.</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- =====================================================================
+         TAB 2: ABOUT THE PROJECT (For CNS Evaluation / College Viva)
+         ===================================================================== -->
+    <div id="aboutTab" class="tab-content">
+
+      <!-- 1. Team & Syllabus -->
+      <section class="card about-card">
+        <span class="sub-badge">Academic Project</span>
+        <h2>1. Project Team</h2>
+        <p class="team-sub">
+          <strong>Team 15:</strong> Anushka Yadav &bull; Gantla Abhinav Reddy &bull; Shaga Sai Charan
+        </p>
+        <p class="card-desc">
+          <strong>Subject:</strong> Cryptography and Network Security (CNS) &bull; <strong>Syllabus Unit:</strong> Unit 5 (Threats, Intruders, Viruses, Worms, and Protection Mechanisms).
+        </p>
+      </section>
+
+      <!-- 2. Problem Statement -->
+      <section class="card about-card">
+        <h2>2. Problem Statement</h2>
+        <div class="quote-box">
+          &ldquo;A student opens an unknown file in a college lab. The computer behaves
+          strangely and the program may spread to other computers.&rdquo;
+        </div>
+        <p class="card-desc">
+          Without layered defences, malicious programs can quickly compromise sensitive academic data,
+          log passwords, or crash laboratory systems.
+        </p>
+      </section>
+
+      <!-- 3. What Can Go Wrong (Threats) -->
+      <section class="card about-card">
+        <h2>3. What Can Go Wrong (Threats)</h2>
+        <div class="threats-grid">
+          <div class="threat-box">
+            <span class="threat-symbol">🦠</span>
+            <h4>Virus</h4>
+            <p>Attaches to healthy programs and damages files when opened.</p>
+            <span class="goal-tag">Breaks: Integrity</span>
+          </div>
+          <div class="threat-box">
+            <span class="threat-symbol">🐛</span>
+            <h4>Worm</h4>
+            <p>Self-replicating program that spreads across network connections.</p>
+            <span class="goal-tag">Breaks: Availability</span>
+          </div>
+          <div class="threat-box">
+            <span class="threat-symbol">🐴</span>
+            <h4>Trojan</h4>
+            <p>Disguised as useful software to secretly deliver harm.</p>
+            <span class="goal-tag">Breaks: Confidentiality</span>
+          </div>
+          <div class="threat-box">
+            <span class="threat-symbol">👤</span>
+            <h4>Intruder</h4>
+            <p>An outsider or insider trying to guess passwords and access exam marks.</p>
+            <span class="goal-tag">Breaks: Access Control</span>
+          </div>
+          <div class="threat-box">
+            <span class="threat-symbol">🔒</span>
+            <h4>Ransomware / Spyware</h4>
+            <p>Encrypts files for ransom or secretly records student keystrokes.</p>
+            <span class="goal-tag">Breaks: Confidentiality &amp; Availability</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CNS Concepts Used -->
+      <section class="card about-card">
+        <h2>4. CNS Concepts Used</h2>
+        <div class="table-wrap">
+          <table class="cns-table">
+            <thead>
+              <tr>
+                <th>Threat</th>
+                <th>CNS Concept</th>
+                <th>Defence Implemented</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Virus</strong></td>
+                <td>Virus types and life cycle</td>
+                <td>Antivirus scan and heuristic check</td>
+              </tr>
+              <tr>
+                <td><strong>Worm</strong></td>
+                <td>Self-spreading program</td>
+                <td>Firewall and regular software updates</td>
+              </tr>
+              <tr>
+                <td><strong>Intruder</strong></td>
+                <td>Intruder types (Masquerader, Misfeasor)</td>
+                <td>Alarm (IDS) and strong passwords</td>
+              </tr>
+              <tr>
+                <td><strong>Changed file</strong></td>
+                <td>Cryptographic Hashing</td>
+                <td>Fingerprint check (SHA-256)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. How the Solution Works -->
+      <section class="card about-card">
+        <h2>5. How the Solution Works</h2>
+        <div class="steps-row">
+          <div class="step-card">
+            <span class="num-circle">1</span>
+            <h4>Choose File</h4>
+            <p>File is selected or dropped into the browser.</p>
+          </div>
+          <div class="arrow-indicator">&rarr;</div>
+          <div class="step-card">
+            <span class="num-circle">2</span>
+            <h4>Fingerprint Check</h4>
+            <p>Calculates SHA-256 hash against known threats.</p>
+          </div>
+          <div class="arrow-indicator">&rarr;</div>
+          <div class="step-card">
+            <span class="num-circle">3</span>
+            <h4>Name, Type &amp; Content Checks</h4>
+            <p>Examines extensions, magic bytes, and keywords.</p>
+          </div>
+          <div class="arrow-indicator">&rarr;</div>
+          <div class="step-card">
+            <span class="num-circle">4</span>
+            <h4>Verdict &amp; Action</h4>
+            <p>Rates as Safe, Suspicious, or Dangerous with next steps.</p>
+          </div>
+        </div>
+        <div class="try-link-row">
+          <button type="button" class="btn btn-secondary" id="switchToCheckerBtn">
+            🔍 Try it in the File Checker tab &rarr;
+          </button>
+        </div>
+      </section>
+
+      <!-- 6. Real-Life Example -->
+      <section class="card about-card">
+        <h2>6. Real-Life Example</h2>
+        <div class="compare-row">
+          <div class="compare-box bad">
+            <span class="compare-label red">Without Protection</span>
+            <h4>The Entire Lab Crashes</h4>
+            <p>
+              An infected pen drive is plugged in. The worm automatically replicates through
+              network shares, infecting every PC and halting the lab examination.
+            </p>
+          </div>
+          <div class="compare-box good">
+            <span class="compare-label green">With Protection</span>
+            <h4>Contained in Seconds</h4>
+            <p>
+              FileShield flags the file before execution. The network firewall drops unauthorized
+              probe packets, and the system administrator disconnects only the single machine.
+            </p>
+          </div>
+        </div>
+        <div class="case-study-box">
+          <strong>Historical Note: WannaCry (2017)</strong>
+          <p>
+            WannaCry was a global worm that spread autonomously across 150 countries through computers
+            lacking security updates, encrypting healthcare and university files.
+          </p>
+        </div>
+      </section>
+
+      <!-- 7. Demo Guide for Presenters -->
+      <section class="card about-card">
+        <h2>7. Viva Demo Guide (3 Steps to Present)</h2>
+        <div class="demo-steps">
+          <div class="demo-step-item">
+            <strong>Step 1: Click &ldquo;Try a sample file&rdquo;</strong>
+            <p>Demonstrates instant detection of a known bad hash, double extension (.pdf.exe), and risky keywords &rarr; Verdict: <strong>DANGEROUS</strong>.</p>
+          </div>
+          <div class="demo-step-item">
+            <strong>Step 2: Inspect a deceptive file</strong>
+            <p>Check <code>notes.pdf.exe</code> or a renamed executable like <code>fake_picture.jpg</code> &rarr; Demonstrates magic number byte inspection catching a disguised program.</p>
+          </div>
+          <div class="demo-step-item">
+            <strong>Step 3: Inspect a normal study note</strong>
+            <p>Scan a clean text file &rarr; Shows a green <strong>SAFE</strong> verdict with verified fingerprint.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Conclusion: What We Learned -->
+      <section class="card about-card">
+        <h2>8. Conclusion: What We Learned</h2>
+        <ul class="conclusion-list">
+          <li><strong>Layered defence:</strong> Signatures alone are not enough; name, header, and keyword analysis provide true Defense in Depth.</li>
+          <li><strong>Prevention plus detection:</strong> Preventing execution protects the system, while rapid detection isolates outbreaks.</li>
+          <li><strong>Signature limitations:</strong> Modifying a single byte changes the hash completely, which is why behavioural and heuristic checks are vital.</li>
+          <li><strong>User awareness:</strong> Software tools help, but users must stay cautious and never open unknown attachments.</li>
+        </ul>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="page-footer">
+    <p>FileShield &bull; Safe Browser-Based File Verification &bull; No files leave your computer.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

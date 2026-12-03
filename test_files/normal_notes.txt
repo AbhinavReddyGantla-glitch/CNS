@@ -1,0 +1,7 @@
+Cryptography and Network Security
+Unit 5 Study Notes:
+- Cryptographic hash functions provide data integrity.
+- Antivirus software combines signatures and heuristics.
+- Firewalls enforce access control at network boundaries.
+- Users must practice security hygiene in the computer lab.
+Result expected: SAFE

@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Fee Payment System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .view-section { display: none; }
+        .active-view { display: block; }
+        .card { border: none; border-radius: 12px; }
+        .card-header { border-radius: 12px 12px 0 0 !important; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<!-- TOP NAVBAR -->
+<nav class="navbar navbar-dark bg-dark px-3 mb-4 no-print">
+    <span class="navbar-brand mb-0 h1" id="nav-title">Online Fee Payment System</span>
+    <div>
+        <button class="btn btn-outline-light btn-sm me-2" onclick="resetDemoData()" title="Reset demo database">Reset Data</button>
+        <button class="btn btn-danger btn-sm d-none" id="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <!-- ALERT BOX -->
+    <div id="alert-box"></div>
+
+    <!-- ==========================================
+         VIEW 1: LOGIN & STUDENT REGISTRATION
+    =========================================== -->
+    <div id="view-auth" class="view-section active-view">
+        <div class="row g-4">
+            <!-- Login Form -->
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-primary text-white">Login (Admin / Student)</div>
+                    <div class="card-body">
+                        <form onsubmit="handleLogin(event)">
+                            <div class="mb-3">
+                                <label class="form-label">Email Address or Username</label>
+                                <input type="text" id="login-email" class="form-control" placeholder="Enter email or username">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Password</label>
+                                <input type="password" id="login-pass" class="form-control" placeholder="Enter password">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Login</button>
+                        </form>
+                        <div class="mt-3 small text-muted bg-light p-2 rounded border">
+                            <strong>Admin Credentials:</strong><br>
+                            Username: <code>admin</code> | Password: <code>admin</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Registration Form -->
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-success text-white">Student Registration</div>
+                    <div class="card-body">
+                        <form onsubmit="handleRegister(event)">
+                            <div class="mb-3">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" id="reg-name" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" id="reg-email" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Password</label>
+                                <input type="password" id="reg-pass" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">Register as Student</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         VIEW 2: STUDENT DASHBOARD (FEE FORM)
+    =========================================== -->
+    <div id="view-student" class="view-section">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">Submit Online Fee</div>
+            <div class="card-body">
+                <form onsubmit="handleProceedPayment(event)">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Registration Number</label>
+                            <input type="text" id="fee-regno" class="form-control" >
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Student Name</label>
+                            <input type="text" id="fee-name" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Father's Name</label>
+                            <input type="text" id="fee-father" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Contact Number</label>
+                            <input type="tel" id="fee-contact" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Residential Address</label>
+                            <input type="text" id="fee-address" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Academic Session</label>
+                            <select id="fee-session" class="form-select" required>
+                                <option value="2025-2026">2024-2028</option>
+                                <option value="2026-2027">2025-2029</option>
+                                <option value="2027-2028">2026-2030</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Program</label>
+                            <select id="fee-program" class="form-select" required>
+                                <option value="B.Tech Computer Science">CSE</option>
+                                <option value="B.Tech Information Technology">AIML</option>
+                                <option value="BBA">Data Analysis</option>
+                                <option value="MBA">Cyber Security</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Fee Per Course</label>
+                            <input type="number" id="fee-per-course" class="form-control" oninput="calcTotal()" >
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Total Enrolled Courses</label>
+                            <input type="number" id="fee-courses" class="form-control" oninput="calcTotal()" >
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Total Fee</label>
+                            <input type="text" id="fee-total" class="form-control bg-warning-subtle fw-bold" readonly required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 mt-4">Submit & Proceed to Payment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         VIEW 3: CARD PAYMENT GATEWAY
+    =========================================== -->
+    <div id="view-payment" class="view-section">
+        <div class="card shadow-sm mx-auto" style="max-width: 600px;">
+            <div class="card-header bg-dark text-white">Payment Method</div>
+            <div class="card-body">
+                <div class="alert alert-secondary mb-3" id="payment-summary"></div>
+                <form onsubmit="handleCompletePayment(event)">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Select Payment Method</label><br>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="pay_method" id="pm-credit" value="Credit Card" checked>
+                            <label class="form-check-label" for="pm-credit">Credit Card</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="pay_method" id="pm-debit" value="Debit Card">
+                            <label class="form-check-label" for="pm-debit">Debit Card</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Card Number (16 Digits)</label>
+                        <input type="text" id="card-num" maxlength="16" pattern="\d{16}" class="form-control" >
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Card Holder Name</label>
+                        <input type="text" id="card-holder" class="form-control" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Expiration Date</label>
+                            <input type="month" id="card-exp" class="form-control" required>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">CVV</label>
+                            <input type="password" id="card-cvv" maxlength="3" pattern="\d{3}" class="form-control" placeholder=>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary w-50" onclick="switchView('view-student')">Back</button>
+                        <button type="submit" class="btn btn-primary w-50">Pay Now</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         VIEW 4: PRINTABLE FEE RECEIPT
+    =========================================== -->
+    <div id="view-receipt" class="view-section">
+        <div class="card shadow-sm mx-auto" style="max-width: 700px;">
+            <div class="card-header bg-success text-white text-center">
+                <h5 class="mb-0">Official Fee Payment Receipt</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-0" id="receipt-table"></table>
+                </div>
+                <div class="text-center mt-4 no-print d-flex justify-content-center gap-2">
+                    <button type="button" onclick="printReceipt()" class="btn btn-dark">Print / Save as PDF</button>
+                    <button onclick="switchView('view-student')" class="btn btn-secondary">Back to Dashboard</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         VIEW 5: ADMIN CONTROL PANEL
+    =========================================== -->
+    <div id="view-admin" class="view-section">
+        <!-- 1. Pending Student Registrations -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-warning text-dark">1. Pending Student Registrations (Manage Requests)</div>
+            <div class="card-body table-responsive">
+                <table class="table table-bordered align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>ID</th><th>Student Name</th><th>Email</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="admin-users-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 2. Pending Payment Requests -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">2. Payment Requests (Pending Verification)</div>
+            <div class="card-body table-responsive">
+                <table class="table table-bordered align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Reg No</th><th>Student Name</th><th>Program</th><th>Total Fee</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="admin-payments-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. Manage Paid Fees & Exam Notification -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">3. Manage Paid Fees (Send Exam Eligibility Notification)</div>
+            <div class="card-body table-responsive">
+                <table class="table table-bordered align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Reg No</th><th>Student Name</th><th>Total Paid</th><th>Exam Status</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="admin-paid-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==========================================
+     BACKEND / STATE LOGIC (JavaScript)
+=========================================== -->
+<script>
+    // Initialize Local Database inside Browser/Mobile Storage
+    function initDB() {
+        const storedUsers = localStorage.getItem('fee_users');
+        if (!storedUsers) {
+            const defaultUsers = [
+                { id: 1, name: 'System Admin', email: 'admin', pass: 'admin', role: 'admin', approved: 1 }
+            ];
+            localStorage.setItem('fee_users', JSON.stringify(defaultUsers));
+        } else {
+            const users = JSON.parse(storedUsers);
+            const admin = users.find(user => user.role === 'admin');
+            if (admin) {
+                admin.email = 'admin';
+                admin.pass = 'admin';
+                localStorage.setItem('fee_users', JSON.stringify(users));
+            }
+        }
+        if (!localStorage.getItem('fee_payments')) {
+            localStorage.setItem('fee_payments', JSON.stringify([]));
+        }
+    }
+
+    let currentUser = null;
+    let tempFeeData = null;
+
+    function getUsers() { return JSON.parse(localStorage.getItem('fee_users') || '[]'); }
+    function saveUsers(u) { localStorage.setItem('fee_users', JSON.stringify(u)); }
+    function getPayments() { return JSON.parse(localStorage.getItem('fee_payments') || '[]'); }
+    function savePayments(p) { localStorage.setItem('fee_payments', JSON.stringify(p)); }
+
+    function printReceipt() {
+        const receiptTable = document.getElementById('receipt-table');
+        if (!receiptTable.rows.length) {
+            showAlert('There is no receipt to print yet.', 'warning');
+            return;
+        }
+
+        const printWindow = window.open('', '_blank', 'width=900,height=700');
+        if (!printWindow) {
+            showAlert('The print window was blocked. Allow pop-ups for this page, then try again.', 'warning');
+            return;
+        }
+
+        printWindow.document.open();
+        printWindow.document.write(`<!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>Fee Payment Receipt</title>
+                <style>
+                    @page { size: auto; margin: 16mm; }
+                    body { margin: 0; color: #212529; font: 14px Arial, sans-serif; }
+                    h1 { margin: 0 0 24px; padding: 14px; border: 1px solid #adb5bd; background: #e9ecef; font-size: 20px; text-align: center; }
+                    table { width: 100%; border-collapse: collapse; }
+                    th, td { padding: 10px; border: 1px solid #adb5bd; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+                    th { width: 35%; background: #f1f3f5; }
+                    tr { break-inside: avoid; }
+                </style>
+            </head>
+            <body></body>
+            </html>`);
+        printWindow.document.close();
+
+        const heading = printWindow.document.createElement('h1');
+        heading.textContent = 'Official Fee Payment Receipt';
+        printWindow.document.body.appendChild(heading);
+        printWindow.document.body.appendChild(receiptTable.cloneNode(true));
+        printWindow.focus();
+        printWindow.setTimeout(() => printWindow.print(), 250);
+    }
+
+    function showAlert(msg, type = 'success') {
+        const box = document.getElementById('alert-box');
+        box.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${msg}
+            <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+        </div>`;
+        setTimeout(() => { box.innerHTML = ''; }, 4500);
+    }
+
+    function switchView(viewId) {
+        document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active-view'));
+        document.getElementById(viewId).classList.add('active-view');
+    }
+
+    // 1. Register Student
+    function handleRegister(e) {
+        e.preventDefault();
+        const name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim().toLowerCase();
+        const pass = document.getElementById('reg-pass').value;
+
+        const users = getUsers();
+        if (users.find(u => u.email === email)) {
+            showAlert('Email is already registered!', 'danger');
+            return;
+        }
+        users.push({ id: Date.now(), name, email, pass, role: 'student', approved: 0 });
+        saveUsers(users);
+        e.target.reset();
+        showAlert('Registration submitted! Wait for Admin approval before logging in.', 'success');
+    }
+
+    // 2. Login (Admin or Student)
+    function handleLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim().toLowerCase();
+        const pass = document.getElementById('login-pass').value;
+
+        const user = getUsers().find(u => u.email === email && u.pass === pass);
+        if (!user) {
+            showAlert('Invalid Username/Email or Password!', 'danger');
+            return;
+        }
+        if (user.role === 'student' && user.approved === 0) {
+            showAlert('Access Denied: Your registration is not approved by Admin yet!', 'warning');
+            return;
+        }
+
+        currentUser = user;
+        document.getElementById('logout-btn').classList.remove('d-none');
+        document.getElementById('nav-title').innerText = `${user.role === 'admin' ? 'Admin Panel' : 'Student Portal'} (${user.name})`;
+
+        if (user.role === 'admin') {
+            renderAdminTables();
+            switchView('view-admin');
+        } else {
+            document.getElementById('fee-name').value = user.name;
+            switchView('view-student');
+        }
+    }
+
+    function logout() {
+        currentUser = null;
+        document.getElementById('logout-btn').classList.add('d-none');
+        document.getElementById('nav-title').innerText = 'Online Fee Payment System';
+        switchView('view-auth');
+    }
+
+    // 3. Auto-Calculate Fee
+    function calcTotal() {
+        const perCourse = parseFloat(document.getElementById('fee-per-course').value) || 0;
+        const courses = parseInt(document.getElementById('fee-courses').value) || 0;
+        document.getElementById('fee-total').value = (perCourse * courses).toFixed(2);
+    }
+
+    // 4. Proceed to Card Screen
+    function handleProceedPayment(e) {
+        e.preventDefault();
+        tempFeeData = {
+            regNo: document.getElementById('fee-regno').value.trim(),
+            studentName: document.getElementById('fee-name').value.trim(),
+            fatherName: document.getElementById('fee-father').value.trim(),
+            contact: document.getElementById('fee-contact').value.trim(),
+            address: document.getElementById('fee-address').value.trim(),
+            session: document.getElementById('fee-session').value,
+            program: document.getElementById('fee-program').value,
+            perCourse: parseFloat(document.getElementById('fee-per-course').value),
+            courses: parseInt(document.getElementById('fee-courses').value),
+            totalFee: parseFloat(document.getElementById('fee-total').value)
+        };
+
+        document.getElementById('payment-summary').innerHTML = `
+            <strong>Student ID / Reg No:</strong> ${tempFeeData.regNo}<br>
+            <strong>Student Name:</strong> ${tempFeeData.studentName}<br>
+            <strong>Father's Name:</strong> ${tempFeeData.fatherName}<br>
+            <strong>Program:</strong> ${tempFeeData.program}<br>
+            <strong>Total Payable Fee:</strong> ${tempFeeData.totalFee.toFixed(2)}
+        `;
+        switchView('view-payment');
+    }
+
+    // 5. Complete Card Payment & Generate Receipt
+    function handleCompletePayment(e) {
+        e.preventDefault();
+        const method = document.querySelector('input[name="pay_method"]:checked').value;
+        const cardNum = document.getElementById('card-num').value;
+        const holder = document.getElementById('card-holder').value.trim();
+
+        const newPayment = {
+            id: Math.floor(100000 + Math.random() * 900000),
+            studentId: currentUser.id,
+            studentEmail: currentUser.email,
+            ...tempFeeData,
+            method,
+            holder,
+            lastFour: cardNum.slice(-4),
+            reqStatus: 'Pending',
+            examApproval: 'Pending',
+            paidAt: new Date().toLocaleString()
+        };
+
+        const payments = getPayments();
+        payments.push(newPayment);
+        savePayments(payments);
+
+        // Render Receipt
+        document.getElementById('receipt-table').innerHTML = `
+            <tr><th>Receipt ID</th><td>#${newPayment.id}</td></tr>
+            <tr><th>Registration No</th><td>${newPayment.regNo}</td></tr>
+            <tr><th>Student Name</th><td>${newPayment.studentName}</td></tr>
+            <tr><th>Father's Name</th><td>${newPayment.fatherName}</td></tr>
+            <tr><th>Contact</th><td>${newPayment.contact}</td></tr>
+            <tr><th>Address</th><td>${newPayment.address}</td></tr>
+            <tr><th>Session & Program</th><td>${newPayment.session} — ${newPayment.program}</td></tr>
+            <tr><th>Courses Enrolled</th><td>${newPayment.courses} (Fee per course: ${newPayment.perCourse})</td></tr>
+            <tr><th>Total Fee Paid</th><td class="fw-bold text-success">${newPayment.totalFee.toFixed(2)}</td></tr>
+            <tr><th>Payment Method</th><td>${newPayment.method} (**** ${newPayment.lastFour})</td></tr>
+            <tr><th>Date & Time</th><td>${newPayment.paidAt}</td></tr>
+        `;
+
+        e.target.reset();
+        switchView('view-receipt');
+    }
+
+    // 6. Admin Panel Operations
+    function renderAdminTables() {
+        const users = getUsers().filter(u => u.role === 'student' && u.approved === 0);
+        const uBody = document.getElementById('admin-users-tbody');
+        uBody.innerHTML = users.length === 0
+            ? `<tr><td colspan="4" class="text-center text-muted">No Pending Registrations</td></tr>`
+            : users.map(u => `
+                <tr>
+                    <td>${u.id}</td>
+                    <td>${u.name}</td>
+                    <td>${u.email}</td>
+                    <td>
+                        <button class="btn btn-success btn-sm me-1" onclick="approveUser(${u.id})">✔ Approve</button>
+                        <button class="btn btn-danger btn-sm" onclick="rejectUser(${u.id})">✖ Reject</button>
+                    </td>
+                </tr>
+            `).join('');
+
+        const pendingPay = getPayments().filter(p => p.reqStatus === 'Pending');
+        const pBody = document.getElementById('admin-payments-tbody');
+        pBody.innerHTML = pendingPay.length === 0
+            ? `<tr><td colspan="5" class="text-center text-muted">No Pending Payment Requests</td></tr>`
+            : pendingPay.map(p => `
+                <tr>
+                    <td>${p.regNo}</td>
+                    <td>${p.studentName}</td>
+                    <td>${p.program}</td>
+                    <td>${p.totalFee.toFixed(2)}</td>
+                    <td><button class="btn btn-primary btn-sm" onclick="acceptPayment(${p.id})">Accept Request</button></td>
+                </tr>
+            `).join('');
+
+        const acceptedPay = getPayments().filter(p => p.reqStatus === 'Accepted');
+        const aBody = document.getElementById('admin-paid-tbody');
+        aBody.innerHTML = acceptedPay.length === 0
+            ? `<tr><td colspan="5" class="text-center text-muted">No Accepted Payments Yet</td></tr>`
+            : acceptedPay.map(p => `
+                <tr>
+                    <td>${p.regNo}</td>
+                    <td>${p.studentName}</td>
+                    <td>${p.totalFee.toFixed(2)}</td>
+                    <td><span class="badge bg-${p.examApproval === 'Approved' ? 'success' : 'secondary'}">${p.examApproval}</span></td>
+                    <td>
+                        ${p.examApproval === 'Pending'
+                            ? `<button class="btn btn-warning btn-sm" onclick="sendExamNotification(${p.id})">Mark Approved & Send Email</button>`
+                            : `<button class="btn btn-secondary btn-sm" disabled>Notification Sent</button>`}
+                    </td>
+                </tr>
+            `).join('');
+    }
+
+    function approveUser(id) {
+        const users = getUsers().map(u => u.id === id ? { ...u, approved: 1 } : u);
+        saveUsers(users);
+        showAlert('Student account approved! They can now log in.');
+        renderAdminTables();
+    }
+
+    function rejectUser(id) {
+        const users = getUsers().filter(u => u.id !== id);
+        saveUsers(users);
+        showAlert('Student registration rejected and removed.', 'danger');
+        renderAdminTables();
+    }
+
+    function acceptPayment(id) {
+        const payments = getPayments().map(p => p.id === id ? { ...p, reqStatus: 'Accepted' } : p);
+        savePayments(payments);
+        showAlert('Payment request accepted! Moved to Manage Paid Fees.', 'info');
+        renderAdminTables();
+    }
+
+    function sendExamNotification(id) {
+        let targetEmail = '';
+        const payments = getPayments().map(p => {
+            if (p.id === id) {
+                targetEmail = p.studentEmail;
+                return { ...p, examApproval: 'Approved' };
+            }
+            return p;
+        });
+        savePayments(payments);
+        showAlert(`Exam Eligibility Approved! Confirmation email notification sent to <strong>${targetEmail}</strong>.`);
+        renderAdminTables();
+    }
+
+    function resetDemoData() {
+        if (confirm('Reset all registered students and fee records back to default?')) {
+            localStorage.removeItem('fee_users');
+            localStorage.removeItem('fee_payments');
+            initDB();
+            logout();
+            showAlert('Database reset to fresh state.', 'info');
+        }
+    }
+
+    initDB();
+</script>
+</body>
+</html>

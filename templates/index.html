@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusShield - CNS Layered Cyber Defence & Threat Simulator</title>
+  <!-- Modern Typography from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Chart.js for charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <!-- App Layout Container -->
+  <div class="app-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h2>CampusShield</h2>
+          <span class="brand-tag">CNS Lab Defense v1.0</span>
+        </div>
+      </div>
+
+      <div class="sidebar-badge">
+        <span class="status-dot green pulse"></span>
+        <span>Simulation Safe Mode</span>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="dashboard">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="scanner">
+          <span class="nav-icon">🛡️</span>
+          <span class="nav-label">File Scanner (AV)</span>
+        </button>
+        <button class="nav-item" data-tab="integrity">
+          <span class="nav-icon">🔍</span>
+          <span class="nav-label">Integrity Monitor</span>
+        </button>
+        <button class="nav-item" data-tab="network">
+          <span class="nav-icon">🕸️</span>
+          <span class="nav-label">Lab Network Sim</span>
+        </button>
+        <button class="nav-item" data-tab="intruder">
+          <span class="nav-icon">🚨</span>
+          <span class="nav-label">Intruder & IDS</span>
+        </button>
+        <button class="nav-item" data-tab="learn">
+          <span class="nav-icon">📚</span>
+          <span class="nav-label">Concept Map (Viva)</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="course-meta">
+          <strong>CNS Project</strong>
+          <span>Unit 5: System Security</span>
+        </div>
+        <button id="resetDemoBtn" class="btn-reset" title="Restores all demo files, stats, and logs to default clean state">
+          <span class="btn-icon">🔄</span> Reset Demo
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Bar Header -->
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1 id="tabHeaderTitle">Security Operations Dashboard</h1>
+          <p id="tabHeaderSubtitle">Real-time status of college computer laboratory multi-layered defences</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="network-badge">
+            <span class="badge-label">LAN Subnet:</span>
+            <span class="badge-value">192.168.10.0/24</span>
+          </div>
+          <div class="time-badge" id="liveTimeBadge">--:--:--</div>
+        </div>
+      </header>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-pane active">
+        <!-- Stats Cards Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon-wrapper blue">
+              <span class="stat-icon">📁</span>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label">Files Scanned</span>
+              <h3 class="stat-value" id="statFilesScanned">14</h3>
+              <span class="stat-sub">SHA-256 Verified</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrapper red">
+              <span class="stat-icon">⚠️</span>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label">Threats Detected</span>
+              <h3 class="stat-value text-red" id="statThreatsFound">3</h3>
+              <span class="stat-sub">Signatures & Heuristics</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrapper amber">
+              <span class="stat-icon">🔒</span>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label">Quarantined Files</span>
+              <h3 class="stat-value text-amber" id="statQuarantined">2</h3>
+              <span class="stat-sub">Isolated from System</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrapper teal">
+              <span class="stat-icon">🧱</span>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label">Blocked Connections</span>
+              <h3 class="stat-value text-teal" id="statBlocked">18</h3>
+              <span class="stat-sub">Firewall Dropped</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrapper purple">
+              <span class="stat-icon">🚨</span>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label">IDS Alerts</span>
+              <h3 class="stat-value text-purple" id="statIdsAlerts">5</h3>
+              <span class="stat-sub">Anomalies & Intrusion</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Layout Split -->
+        <div class="dashboard-split">
+          <!-- Live Event Log -->
+          <div class="card event-log-card">
+            <div class="card-header">
+              <div class="header-left">
+                <h3>Live Security Event Log</h3>
+                <span class="header-tag" id="logCountBadge">5 Events</span>
+              </div>
+              <div class="header-actions">
+                <select id="logFilterSelect" class="form-select-sm">
+                  <option value="ALL">All Severities</option>
+                  <option value="critical">Critical Only</option>
+                  <option value="warning">Warnings</option>
+                  <option value="info">Info</option>
+                </select>
+                <button id="clearLogBtn" class="btn-sm btn-ghost">Clear Log</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="event-table-container">
+                <table class="event-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 90px;">Time</th>
+                      <th style="width: 110px;">Subsystem</th>
+                      <th style="width: 90px;">Severity</th>
+                      <th>Incident Description & Context</th>
+                    </tr>
+                  </thead>
+                  <tbody id="eventLogTbody">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Layered Defence Architecture Overview Card -->
+          <div class="card defence-layers-card">
+            <div class="card-header">
+              <h3>Layered Defense Model</h3>
+              <span class="badge-sub">Defense in Depth</span>
+            </div>
+            <div class="card-body">
+              <div class="defense-stack">
+                <div class="defense-layer-item">
+                  <div class="layer-number">L1</div>
+                  <div class="layer-details">
+                    <h4>Perimeter Firewall</h4>
+                    <p>Filters inter-PC worm propagation probes and scans.</p>
+                  </div>
+                  <span class="badge-status green">Active</span>
+                </div>
+                <div class="defense-layer-item">
+                  <div class="layer-number">L2</div>
+                  <div class="layer-details">
+                    <h4>Network Intrusion Detection (IDS)</h4>
+                    <p>Monitors brute-force, odd-hour logins, and port scans.</p>
+                  </div>
+                  <span class="badge-status green">Active</span>
+                </div>
+                <div class="defense-layer-item">
+                  <div class="layer-number">L3</div>
+                  <div class="layer-details">
+                    <h4>Antivirus (Signatures + Heuristics)</h4>
+                    <p>Hashes files with SHA-256, analyzes entropy & strings.</p>
+                  </div>
+                  <span class="badge-status green">Active</span>
+                </div>
+                <div class="defense-layer-item">
+                  <div class="layer-number">L4</div>
+                  <div class="layer-details">
+                    <h4>File Integrity Monitoring (FIM)</h4>
+                    <p>Maintains baseline cryptographic checksums of vital assets.</p>
+                  </div>
+                  <span class="badge-status green">Active</span>
+                </div>
+                <div class="defense-layer-item">
+                  <div class="layer-number">L5</div>
+                  <div class="layer-details">
+                    <h4>Quarantine & Host Isolation</h4>
+                    <p>Isolates compromised PCs and suspends malicious payloads.</p>
+                  </div>
+                  <span class="badge-status green">Active</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: FILE SCANNER (ANTIVIRUS) -->
+      <section id="tab-scanner" class="tab-pane">
+        <div class="scanner-container">
+          <!-- Left Column: Scanning Form & Controls -->
+          <div class="scanner-left">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Antivirus Inspection Engine</h3>
+                  <p class="card-sub">Layer 1: SHA-256 Signatures | Layer 2: Heuristic Analysis</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <!-- Dropzone for files -->
+                <div class="dropzone" id="fileDropzone">
+                  <input type="file" id="fileInput" class="dropzone-file-input">
+                  <div class="dropzone-content">
+                    <span class="dropzone-icon">📥</span>
+                    <h4>Drag & drop file to inspect, or click to browse</h4>
+                    <p class="dropzone-sub">Safe simulation: files are hashed and parsed in memory, never executed.</p>
+                  </div>
+                </div>
+
+                <div class="or-divider"><span>OR PASTE TEST PAYLOAD CONTENT</span></div>
+
+                <div class="form-group">
+                  <label for="scanFilenameInput">Simulated Filename:</label>
+                  <input type="text" id="scanFilenameInput" class="form-control" value="assignment_notes.pdf.exe" placeholder="e.g. sample.docx.exe">
+                </div>
+
+                <div class="form-group">
+                  <label for="scanContentInput">File Text Content:</label>
+                  <textarea id="scanContentInput" class="form-control" rows="4" placeholder="Enter text or click 'Load Demo Sample' below..."></textarea>
+                </div>
+
+                <!-- Action Button Group -->
+                <div class="button-group">
+                  <button id="runScanBtn" class="btn btn-primary">
+                    <span class="btn-icon">🔍</span> Run Antivirus Scan
+                  </button>
+                  <button id="loadDemoMalwareBtn" class="btn btn-warning">
+                    <span class="btn-icon">☣️</span> Load Demo Malware
+                  </button>
+                  <button id="modifyByteBtn" class="btn btn-secondary" title="Appends 1 byte to demonstrate the cryptographic Avalanche Effect">
+                    <span class="btn-icon">⚡</span> Modify 1 Byte (Avalanche)
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Scan Verdict & Analysis -->
+          <div class="scanner-right">
+            <div class="card" id="scanResultCard">
+              <div class="card-header">
+                <h3>Diagnostic Scan Results</h3>
+                <span id="verdictBadge" class="badge-verdict clean">Awaiting Scan</span>
+              </div>
+              <div class="card-body">
+                <div id="scanResultPlaceholder" class="empty-state">
+                  <span class="empty-icon">🛡️</span>
+                  <h4>Ready for Inspection</h4>
+                  <p>Upload a file or click <strong>"Load Demo Malware"</strong> to observe signature and heuristic detection in action.</p>
+                </div>
+
+                <div id="scanResultContent" class="scan-details" style="display: none;">
+                  <!-- SHA-256 Box -->
+                  <div class="hash-box">
+                    <div class="hash-label">
+                      <span>SHA-256 Cryptographic Checksum</span>
+                      <button id="copyHashBtn" class="btn-copy">Copy Hash</button>
+                    </div>
+                    <div class="hash-value" id="resultHash">--</div>
+                  </div>
+
+                  <!-- Metrics Row -->
+                  <div class="metrics-row">
+                    <div class="metric-pill">
+                      <span class="metric-title">Risk Score</span>
+                      <strong class="metric-number" id="resultRiskScore">0%</strong>
+                    </div>
+                    <div class="metric-pill">
+                      <span class="metric-title">Shannon Entropy</span>
+                      <strong class="metric-number" id="resultEntropy">0.0 / 8.0</strong>
+                    </div>
+                    <div class="metric-pill">
+                      <span class="metric-title">File Size</span>
+                      <strong class="metric-number" id="resultSize">0 B</strong>
+                    </div>
+                  </div>
+
+                  <!-- Risk Progress Bar -->
+                  <div class="risk-bar-container">
+                    <div class="risk-bar-track">
+                      <div id="resultRiskBar" class="risk-bar-fill" style="width: 0%;"></div>
+                    </div>
+                  </div>
+
+                  <!-- Layer 1 & Layer 2 Breakdown -->
+                  <div class="layer-breakdown">
+                    <div class="layer-check-box" id="layer1Box">
+                      <div class="layer-icon-col">
+                        <span class="layer-dot" id="layer1Dot"></span>
+                      </div>
+                      <div class="layer-text-col">
+                        <strong>Layer 1: SHA-256 Known Signature Check</strong>
+                        <p id="layer1Desc">Matches file hash against malicious signature registry.</p>
+                      </div>
+                    </div>
+
+                    <div class="layer-check-box" id="layer2Box">
+                      <div class="layer-icon-col">
+                        <span class="layer-dot" id="layer2Dot"></span>
+                      </div>
+                      <div class="layer-text-col">
+                        <strong>Layer 2: Heuristic & Behavioral Analysis</strong>
+                        <p id="layer2Desc">Inspects suspicious extensions, string patterns, and entropy.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Reasons List -->
+                  <div class="reasons-section">
+                    <h5>Diagnostic Reasons & Indicators:</h5>
+                    <ul id="reasonsList" class="reasons-ul">
+                      <!-- Populated dynamically -->
+                    </ul>
+                  </div>
+
+                  <!-- Educational Note Box -->
+                  <div id="avEduBox" class="edu-note-box" style="display: none;">
+                    <strong>🎓 Viva Concept:</strong>
+                    <span id="avEduText"></span>
+                  </div>
+
+                  <!-- Quarantine Action Button -->
+                  <div class="card-footer-actions">
+                    <button id="quarantineScannedFileBtn" class="btn btn-danger" style="display: none;">
+                      <span class="btn-icon">🔒</span> Quarantine Threat File
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quarantine Repository Table -->
+            <div class="card quarantine-card">
+              <div class="card-header">
+                <div>
+                  <h3>Quarantine Repository</h3>
+                  <p class="card-sub">Isolated threats prevented from running on system</p>
+                </div>
+                <span class="header-tag" id="quarantineCountBadge">2 Files</span>
+              </div>
+              <div class="card-body">
+                <div class="quarantine-table-wrapper">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Isolated Filename</th>
+                        <th>Threat Identification</th>
+                        <th>Quarantined At</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="quarantineTbody">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: INTEGRITY MONITOR (FIM) -->
+      <section id="tab-integrity" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>File Integrity Monitoring (FIM) System</h3>
+              <p class="card-sub">Cryptographic baseline verification of critical lab files using SHA-256 hashes</p>
+            </div>
+            <div class="header-actions">
+              <button id="takeBaselineBtn" class="btn btn-primary">
+                <span class="btn-icon">💾</span> Take New Baseline
+              </button>
+              <button id="checkIntegrityBtn" class="btn btn-secondary">
+                <span class="btn-icon">🔍</span> Check Integrity
+              </button>
+              <button id="simulateTamperBtn" class="btn btn-danger">
+                <span class="btn-icon">⚡</span> Simulate Virus Modification
+              </button>
+              <button id="restoreDemoFilesBtn" class="btn btn-ghost">
+                <span class="btn-icon">🔄</span> Restore Demo Files
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- FIM Concept Banner -->
+            <div class="info-banner">
+              <div class="banner-icon">💡</div>
+              <div class="banner-content">
+                <strong>How Tripwire / File Integrity Monitoring Works:</strong>
+                <p>An administrator generates an initial cryptographic hash (baseline) of all vital system binaries and configuration files. If an attacker or virus alters even a single character in a file, or drops an unauthorized backdoor script, the calculated SHA-256 changes, immediately exposing the tampering!</p>
+              </div>
+            </div>
+
+            <div class="baseline-status-bar">
+              <div>
+                <strong>Active Baseline Recorded At:</strong>
+                <span id="baselineTimeLabel">2026-10-26 18:00:00</span>
+              </div>
+              <div id="integritySummaryBadge" class="badge-status green">Baseline Active</div>
+            </div>
+
+            <!-- Monitored Files Table -->
+            <div class="table-responsive">
+              <table class="data-table" id="fimTable">
+                <thead>
+                  <tr>
+                    <th>Monitored File</th>
+                    <th>Status</th>
+                    <th>Baseline SHA-256 Hash</th>
+                    <th>Current SHA-256 Hash</th>
+                  </tr>
+                </thead>
+                <tbody id="fimTbody">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Tampering Details Box -->
+            <div id="fimAlertBox" class="fim-alert-box" style="display: none;">
+              <h4>⚠️ Security Alert: Cryptographic Tampering Detected!</h4>
+              <p id="fimAlertMessage"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LAB NETWORK SIMULATOR (WORM DEMO) -->
+      <section id="tab-network" class="tab-pane">
+        <div class="network-sim-container">
+          <!-- Simulator Controls Sidebar -->
+          <div class="sim-sidebar card">
+            <div class="card-header">
+              <h3>Worm Propagation Controls</h3>
+            </div>
+            <div class="card-body">
+              <!-- Preset Buttons -->
+              <div class="preset-group">
+                <label>Quick Security Presets:</label>
+                <div class="preset-buttons">
+                  <button class="btn-preset active" data-preset="none">1. No Protection</button>
+                  <button class="btn-preset" data-preset="firewall">2. Firewall + Patches</button>
+                  <button class="btn-preset" data-preset="ids">3. IDS Auto-Isolation</button>
+                  <button class="btn-preset" data-preset="all">4. All Layered Defences</button>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <!-- Defences Toggles -->
+              <div class="defences-form">
+                <div class="control-row">
+                  <div class="control-label">
+                    <span>Perimeter Firewall</span>
+                    <span class="control-val" id="firewallRateVal">0%</span>
+                  </div>
+                  <input type="range" id="firewallSlider" min="0" max="90" step="10" value="0" class="range-slider">
+                  <small>Blocks inter-PC worm scan connections</small>
+                </div>
+
+                <div class="control-row">
+                  <div class="control-label">
+                    <span>Vulnerability Patching</span>
+                    <span class="control-val" id="patchRateVal">0%</span>
+                  </div>
+                  <input type="range" id="patchSlider" min="0" max="80" step="10" value="0" class="range-slider">
+                  <small>Share of computers made immune to worm</small>
+                </div>
+
+                <div class="control-row">
+                  <label class="switch-container">
+                    <input type="checkbox" id="idsIsolateToggle">
+                    <span class="slider-toggle"></span>
+                    <span class="switch-text">IDS Auto-Isolation</span>
+                  </label>
+                  <small>Isolates compromised PCs from LAN upon detection</small>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <!-- Sim Actions -->
+              <div class="sim-actions">
+                <div class="button-group">
+                  <button id="startInfectionBtn" class="btn btn-danger">
+                    <span class="btn-icon">☣️</span> Start Infection
+                  </button>
+                  <button id="stepInfectionBtn" class="btn btn-secondary">
+                    <span class="btn-icon">⏭️</span> Step Round
+                  </button>
+                  <button id="resetWormSimBtn" class="btn btn-ghost">
+                    <span class="btn-icon">🔄</span> Reset Network
+                  </button>
+                </div>
+
+                <div class="speed-slider-row">
+                  <label>Simulation Speed:</label>
+                  <select id="simSpeedSelect" class="form-select-sm">
+                    <option value="1500">Slow (1.5s / round)</option>
+                    <option value="800" selected>Normal (0.8s / round)</option>
+                    <option value="350">Fast (0.35s / round)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Legend -->
+              <div class="network-legend">
+                <div class="legend-item"><span class="node-dot green"></span> Healthy PC</div>
+                <div class="legend-item"><span class="node-dot red"></span> Infected PC (Worm)</div>
+                <div class="legend-item"><span class="node-dot blue"></span> Patched (Immune)</div>
+                <div class="legend-item"><span class="node-dot grey"></span> Isolated by IDS</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Simulator Canvas & Live Line Chart -->
+          <div class="sim-canvas-area">
+            <div class="card canvas-card">
+              <div class="card-header">
+                <div>
+                  <h3>Campus Lab LAN (30 Computers)</h3>
+                  <p class="card-sub">Autonomous Morris/Blaster worm self-replication visualizer</p>
+                </div>
+                <div class="sim-status-badge">
+                  <span class="badge-label">Round:</span>
+                  <strong id="simRoundLabel">0</strong>
+                </div>
+              </div>
+              <div class="card-body canvas-body">
+                <canvas id="networkCanvas" width="820" height="420"></canvas>
+              </div>
+            </div>
+
+            <!-- Live Line Chart -->
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Propagation Curve (Epidemic Model)</h3>
+                <span class="badge-sub">Infected vs Healthy over Time</span>
+              </div>
+              <div class="card-body">
+                <div class="chart-wrapper">
+                  <canvas id="wormTrendChart" height="150"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: INTRUDER & IDS SIMULATOR -->
+      <section id="tab-intruder" class="tab-pane">
+        <!-- 3 Intruder Types Cards Grid -->
+        <div class="intruder-types-grid">
+          <div class="intruder-card">
+            <div class="intruder-header">
+              <span class="intruder-emoji">🎭</span>
+              <div>
+                <h4>1. Masquerader</h4>
+                <small>Unauthorized External Attacker</small>
+              </div>
+            </div>
+            <p>An outsider who penetrates systems by exploiting legitimate user credentials (e.g. dictionary attack, stolen passwords).</p>
+            <button class="btn-sm btn-primary-outline" id="loadMasqueraderScenario">
+              Simulate Brute Force Attack
+            </button>
+          </div>
+
+          <div class="intruder-card">
+            <div class="intruder-header">
+              <span class="intruder-emoji">🕵️</span>
+              <div>
+                <h4>2. Misfeasor</h4>
+                <small>Authorized Insider Abuse</small>
+              </div>
+            </div>
+            <p>A legitimate user (e.g. student/staff) accessing programs or databases they are not authorized to access (grade tampering).</p>
+            <button class="btn-sm btn-primary-outline" id="loadMisfeasorScenario">
+              Simulate Insider Privilege Abuse
+            </button>
+          </div>
+
+          <div class="intruder-card">
+            <div class="intruder-header">
+              <span class="intruder-emoji">🦉</span>
+              <div>
+                <h4>3. Clandestine User</h4>
+                <small>Stealth Off-Hours Operator</small>
+              </div>
+            </div>
+            <p>An individual who seizes control and evades audit trails or conducts abnormal activity during odd midnight hours (3:30 AM).</p>
+            <button class="btn-sm btn-primary-outline" id="loadClandestineScenario">
+              Simulate 03:30 AM Anomaly
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive IDS Engine Test Bench -->
+        <div class="ids-testbench-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Intruder Action Configuration Bench</h3>
+              <p class="card-sub">Adjust parameters to test IDS detection threshold and anomaly rules</p>
+            </div>
+            <div class="card-body">
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label>Intruder Scenario Type:</label>
+                  <select id="idsScenarioSelect" class="form-control">
+                    <option value="masquerader">Masquerader (Brute Force Credential Guessing)</option>
+                    <option value="misfeasor">Misfeasor (Privilege Escalation on Gradebook)</option>
+                    <option value="clandestine">Clandestine User (3:30 AM Off-Hours Anomaly)</option>
+                    <option value="legitimate">Normal Legitimate Student Access</option>
+                  </select>
+                </div>
+                <div class="form-group col-6">
+                  <label>Target Account Username:</label>
+                  <input type="text" id="idsUsernameInput" class="form-control" value="admin_cns">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label>Sequential Failed Logins:</label>
+                  <div class="counter-input">
+                    <button type="button" class="btn-counter" id="decAttemptsBtn">-</button>
+                    <input type="number" id="idsAttemptsInput" class="form-control text-center" value="5" min="0" max="20">
+                    <button type="button" class="btn-counter" id="incAttemptsBtn">+</button>
+                  </div>
+                  <small>Threshold rule: &gt;3 triggers warning, &gt;=5 locks account</small>
+                </div>
+
+                <div class="form-group col-6">
+                  <label>Access Time (24h Clock):</label>
+                  <input type="time" id="idsTimeInput" class="form-control" value="03:30">
+                  <small>Normal Lab Hours: 07:00 to 21:00 (Off-hours flag: 23:00 - 05:00)</small>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Target System Resource / File:</label>
+                <select id="idsResourceSelect" class="form-control">
+                  <option value="/home/student/cns_notes.txt">/home/student/cns_notes.txt (Normal Student Document)</option>
+                  <option value="/var/db/student_grades.dat">/var/db/student_grades.dat (Restricted Examination Database)</option>
+                  <option value="/etc/shadow">/etc/shadow (Root Password Hash Store)</option>
+                  <option value="/admin/firewall_rules.conf">/admin/firewall_rules.conf (Perimeter Firewall Config)</option>
+                </select>
+              </div>
+
+              <button id="runIdsTestBtn" class="btn btn-primary btn-block">
+                <span class="btn-icon">⚡</span> Run IDS Rule Inspection Engine
+              </button>
+            </div>
+          </div>
+
+          <!-- IDS Inspection Results -->
+          <div class="card">
+            <div class="card-header">
+              <h3>IDS Rule Engine Inspection Verdict</h3>
+              <span id="idsVerdictBadge" class="badge-verdict critical">Alert Triggered</span>
+            </div>
+            <div class="card-body">
+              <div class="ids-action-banner" id="idsActionBanner">
+                <strong id="idsActionLabel">Action: Account Locked for 30 Minutes</strong>
+              </div>
+
+              <div class="ids-rules-eval">
+                <h5>Evaluated Rule Sets:</h5>
+                <div class="rule-eval-item" id="rule1Item">
+                  <div class="rule-icon" id="rule1Icon">⚠️</div>
+                  <div class="rule-content">
+                    <strong>Rule 101: Authentication Threshold Check</strong>
+                    <p id="rule1Desc">Failed login counter check for brute-force attacks.</p>
+                  </div>
+                </div>
+
+                <div class="rule-eval-item" id="rule2Item">
+                  <div class="rule-icon" id="rule2Icon">⚠️</div>
+                  <div class="rule-content">
+                    <strong>Rule 201: Anomaly-Based Time Window Check</strong>
+                    <p id="rule2Desc">Flags access outside permitted academic hours (23:00-05:00).</p>
+                  </div>
+                </div>
+
+                <div class="rule-eval-item" id="rule3Item">
+                  <div class="rule-icon" id="rule3Icon">⚠️</div>
+                  <div class="rule-content">
+                    <strong>Rule 301: Sensitive Asset Access Control Policy</strong>
+                    <p id="rule3Desc">Strict privilege enforcement on confidential system databases.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="edu-note-box">
+                <strong>🎓 CNS Syllabus Focus:</strong>
+                <p>William Stallings Cryptography & Network Security defines 3 intruder classes. Intrusion Detection Systems (IDS) employ <em>Statistical Anomaly Detection</em> (abnormal behavior vs baseline profile) and <em>Rule-Based / Signature Detection</em> (known attack patterns) to protect systems.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: LEARN / CONCEPT MAP (VIVA PREPARATION) -->
+      <section id="tab-learn" class="tab-pane">
+        <div class="learn-container">
+          
+          <!-- Threat to Defence Mapping Table -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Unit 5 Concept Map: Threat to Defence Mapping Matrix</h3>
+                <p class="card-sub">Official Cryptography & Network Security Syllabus Alignment</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="concept-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 150px;">Threat Category</th>
+                      <th style="width: 250px;">Real-World Vulnerability / Risk</th>
+                      <th style="width: 240px;">CampusShield Defence Layer</th>
+                      <th>Educational Mechanism & Mitigation</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="threat-badge virus">Computer Virus</span></td>
+                      <td>Parasitic code attached to executable or document; replicates upon host execution.</td>
+                      <td><strong>Layer 3: File Scanner</strong><br><small>(SHA-256 Signature + Heuristic Engine)</small></td>
+                      <td>Compares cryptographic hash against known signatures and flags high-entropy or double-extension camouflage (.pdf.exe).</td>
+                    </tr>
+                    <tr>
+                      <td><span class="threat-badge worm">Network Worm</span></td>
+                      <td>Self-replicating autonomous program that propagates across LAN without user action.</td>
+                      <td><strong>Layer 1: Perimeter Firewall</strong><br><strong>Layer 5: IDS Auto-Isolation</strong></td>
+                      <td>Firewall blocks inter-PC propagation ports (SMB/RPC); IDS detects abnormal probing and logically severs the node.</td>
+                    </tr>
+                    <tr>
+                      <td><span class="threat-badge trojan">Trojan Horse</span></td>
+                      <td>Useful-looking utility with hidden malicious functionality (e.g. keylogger or backdoor).</td>
+                      <td><strong>Layer 3: Heuristic Scanner</strong><br><strong>Quarantine Repository</strong></td>
+                      <td>Keyword analysis identifies suspicious payloads ('powershell -enc', 'keylogger'); file is isolated before execution.</td>
+                    </tr>
+                    <tr>
+                      <td><span class="threat-badge intruder">Masquerader</span></td>
+                      <td>Unauthorized user who penetrates system using stolen user credentials.</td>
+                      <td><strong>Layer 2: Intrusion Detection (IDS)</strong><br><small>Threshold Rule 101</small></td>
+                      <td>Counts sequential failed login attempts. Triggers lock-out and blocks source IP upon exceeding tolerance threshold (3-5).</td>
+                    </tr>
+                    <tr>
+                      <td><span class="threat-badge intruder">Misfeasor</span></td>
+                      <td>Legitimate student or staff member abusing authorized privileges to read sensitive files.</td>
+                      <td><strong>Layer 2: Policy-Based IDS</strong><br><small>Resource Rule 301</small></td>
+                      <td>Applies Principle of Least Privilege; triggers high-priority alert if users access restricted databases (e.g., student grades).</td>
+                    </tr>
+                    <tr>
+                      <td><span class="threat-badge intruder">Clandestine User</span></td>
+                      <td>Stealth intruder who operates during odd midnight hours to avoid human discovery.</td>
+                      <td><strong>Layer 2: Anomaly-Based IDS</strong><br><small>Time-of-day Rule 201</small></td>
+                      <td>Compares activity time against normal academic baseline (07:00-21:00); flags midnight connections for two-factor verification.</td>
+                    </tr>
+                    <tr>
+                      <td><span class="threat-badge tamper">Tampered File</span></td>
+                      <td>Attacker or virus silently modifies grades, server configs, or system policies.</td>
+                      <td><strong>Layer 4: Integrity Monitor (FIM)</strong><br><small>SHA-256 Baseline</small></td>
+                      <td>Calculates SHA-256 hash across directories. Avalanche effect exposes any modification down to a single bit alteration.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Virus Life Cycle Visual Diagram -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Standard Virus Life Cycle (William Stallings Model)</h3>
+                <p class="card-sub">The four distinct chronological phases of a computer virus</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="lifecycle-flow">
+                <div class="lifecycle-step">
+                  <div class="step-badge">1</div>
+                  <h4>Dormant Phase</h4>
+                  <p>The virus is idle. It has gained access to the system but is waiting for an activation trigger (such as a specific date, system event, or program launch).</p>
+                  <div class="step-defence">Caught by: <strong>SHA-256 Signature Scan</strong></div>
+                </div>
+
+                <div class="flow-arrow">➔</div>
+
+                <div class="lifecycle-step">
+                  <div class="step-badge">2</div>
+                  <h4>Propagation Phase</h4>
+                  <p>The virus places copies of itself into other files, programs, or disk sectors. Each infected file will now behave as a clone of the virus.</p>
+                  <div class="step-defence">Caught by: <strong>Integrity Monitor (FIM)</strong></div>
+                </div>
+
+                <div class="flow-arrow">➔</div>
+
+                <div class="lifecycle-step">
+                  <div class="step-badge">3</div>
+                  <h4>Triggering Phase</h4>
+                  <p>The virus is activated to perform its intended malicious function. The trigger may be a countdown counter, system clock, or CPU threshold.</p>
+                  <div class="step-defence">Caught by: <strong>Behavioral Heuristics</strong></div>
+                </div>
+
+                <div class="flow-arrow">➔</div>
+
+                <div class="lifecycle-step">
+                  <div class="step-badge">4</div>
+                  <h4>Execution Phase</h4>
+                  <p>The payload is actively executed (e.g. encrypting student records, wiping disks, or launching Denial of Service attacks).</p>
+                  <div class="step-defence">Caught by: <strong>IDS & Auto-Quarantine</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detection Mechanisms Comparison -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Comparison: Antivirus Detection Paradigms</h3>
+            </div>
+            <div class="card-body">
+              <div class="grid-3">
+                <div class="paradigm-card">
+                  <h4>Signature-Based Detection</h4>
+                  <ul>
+                    <li>Matches fixed byte patterns or cryptographic hashes (SHA-256).</li>
+                    <li><strong>Advantage:</strong> Near zero false positive rate; extremely fast.</li>
+                    <li><strong>Limitation:</strong> Fails against zero-day threats or when 1 single byte is modified (Avalanche effect).</li>
+                  </ul>
+                </div>
+
+                <div class="paradigm-card">
+                  <h4>Heuristic Analysis</h4>
+                  <ul>
+                    <li>Scans for suspicious features: double extensions, dangerous API calls, Shannon Entropy.</li>
+                    <li><strong>Advantage:</strong> Detects unknown variants of malware and modified samples.</li>
+                    <li><strong>Limitation:</strong> Can produce false alarms on packed benign software.</li>
+                  </ul>
+                </div>
+
+                <div class="paradigm-card">
+                  <h4>Behavioral & Anomaly Detection</h4>
+                  <ul>
+                    <li>Monitors system actions at runtime: rapid port scanning, off-hour logins, failed auth attempts.</li>
+                    <li><strong>Advantage:</strong> Catches living-off-the-land attackers and insider misfeasors.</li>
+                    <li><strong>Limitation:</strong> Requires baseline profiling to avoid noise.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Notification Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Application Javascript -->
+  <script src="/static/app.js"></script>
+</body>
+</html>

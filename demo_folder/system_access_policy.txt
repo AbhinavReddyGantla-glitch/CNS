@@ -1,0 +1,4 @@
+CAMPUS ACCEPTABLE USE POLICY
+1. Unauthorized password sniffing or scanning is strictly prohibited.
+2. Lab computers must not be left logged in unattended.
+3. System files and hashes are periodically checked by CampusShield.
